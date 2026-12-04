@@ -321,8 +321,10 @@ class Test_Pattern_Shortcodes extends \WP_UnitTestCase {
 	 * and `esc_html()` byte-identical. Expanding it would run `stripcslashes()` over
 	 * the shortcode's attributes and emit the escapes as raw markup.
 	 *
-	 * The report used `[caption]`, but core has since started escaping that attribute,
-	 * so a test shortcode that prints its attribute stands in for any shortcode that does.
+	 * Core now decodes escapes for `<`, `>`, `"` and `'` in shortcode attributes as
+	 * entities, so the escapes alone no longer produce markup. Shortcodes can still
+	 * produce markup in other ways, so a value a block renders must never be expanded:
+	 * a test shortcode that prints its attribute stands in for any that does.
 	 *
 	 * @return void
 	 */
@@ -336,9 +338,9 @@ class Test_Pattern_Shortcodes extends \WP_UnitTestCase {
 
 		$payload = 'H [raw html=\x3ca\x20href=\x22javascript:alert(1)\x22\x3ePWN\x3c/a\x3e] END';
 
-		// Control: the payload survives escaping untouched, and is markup once a parser sees it.
+		// Control: the payload survives escaping untouched, and runs once a parser sees it.
 		$this->assertSame( $payload, esc_html( $payload ) );
-		$this->assertStringContainsString( '<a ', do_shortcode( esc_html( $payload ) ) );
+		$this->assertStringContainsString( 'raw-output', do_shortcode( esc_html( $payload ) ) );
 
 		$this->set_up_post( array( 'post_title' => wp_slash( $payload ) ) );
 
