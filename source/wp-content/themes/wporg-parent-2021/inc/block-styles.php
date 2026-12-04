@@ -193,6 +193,15 @@ function setup_block_styles() {
 	);
 
 	register_block_style(
+		'core/post-template',
+		array(
+			'name'         => 'cards-grid',
+			'label'        => _x( 'Cards Grid', 'block style name', 'wporg' ),
+			'style_handle' => STYLE_HANDLE,
+		)
+	);
+
+	register_block_style(
 		'core/table',
 		array(
 			'name'         => 'borderless',
@@ -205,7 +214,6 @@ function setup_block_styles() {
 		array(
 			'name'         => 'button-list',
 			'label'        => _x( 'Buttons', 'block style name', 'wporg' ),
-			'style_handle' => STYLE_HANDLE,
 		)
 	);
 
