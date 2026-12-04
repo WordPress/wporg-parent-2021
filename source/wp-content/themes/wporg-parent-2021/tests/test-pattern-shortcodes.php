@@ -321,10 +321,20 @@ class Test_Pattern_Shortcodes extends \WP_UnitTestCase {
 	 * and `esc_html()` byte-identical. Expanding it would run `stripcslashes()` over
 	 * the shortcode's attributes and emit the escapes as raw markup.
 	 *
+	 * The report used `[caption]`, but core has since started escaping that attribute,
+	 * so a test shortcode that prints its attribute stands in for any shortcode that does.
+	 *
 	 * @return void
 	 */
 	public function test_escaped_title_cannot_reintroduce_markup(): void {
-		$payload = 'H [caption width=1 caption=\x3ca\x20href=\x22javascript:alert(1)\x22\x3ePWN\x3c/a\x3e]CAP[/caption] END';
+		add_shortcode(
+			'raw',
+			function ( $atts ): string {
+				return '<span class="raw-output">' . ( $atts['html'] ?? '' ) . '</span>';
+			}
+		);
+
+		$payload = 'H [raw html=\x3ca\x20href=\x22javascript:alert(1)\x22\x3ePWN\x3c/a\x3e] END';
 
 		// Control: the payload survives escaping untouched, and is markup once a parser sees it.
 		$this->assertSame( $payload, esc_html( $payload ) );
@@ -334,8 +344,10 @@ class Test_Pattern_Shortcodes extends \WP_UnitTestCase {
 
 		$output = $this->render_pattern( '<!-- wp:post-title /-->' );
 
-		$this->assertStringContainsString( '[caption', $output );
-		$this->assertStringNotContainsString( 'wp-caption-text', $output );
+		remove_shortcode( 'raw' );
+
+		$this->assertStringContainsString( '[raw', $output );
+		$this->assertStringNotContainsString( 'raw-output', $output );
 		$this->assertStringNotContainsString( '<a ', $output );
 	}
 
