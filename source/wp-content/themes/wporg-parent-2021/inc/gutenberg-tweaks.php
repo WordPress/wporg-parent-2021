@@ -7,8 +7,6 @@
 
 namespace WordPressdotorg\Theme\Parent_2021\Gutenberg_Tweaks;
 
-use WP_Block_Supports, WP_Query;
-
 defined( 'WPINC' ) || die();
 
 /**
@@ -16,7 +14,6 @@ defined( 'WPINC' ) || die();
  */
 add_filter( 'get_the_archive_title_prefix', __NAMESPACE__ . '\modify_archive_title_prefix' );
 add_filter( 'render_block_data', __NAMESPACE__ . '\custom_query_block_attributes' );
-add_action( 'parse_query', __NAMESPACE__ . '\compat_workaround_core_55100' );
 add_filter( 'render_block_core/pattern', __NAMESPACE__ . '\convert_inline_style_to_rtl', 20 );
 add_filter( 'render_block_data', __NAMESPACE__ . '\flip_layout_alignment_rtl' );
 add_filter( 'render_block_core/query-title', __NAMESPACE__ . '\render_index_title', 10, 2 );
@@ -70,26 +67,9 @@ function custom_query_block_attributes( $parsed_block ) {
 }
 
 /**
- * Ensure that WP_Query::get_queried_object() works for /author/xxx requests.
- *
- * @see https://core.trac.wordpress.org/ticket/55100
- *
- * @param WP_Query $query The WP_Query instance.
- */
-function compat_workaround_core_55100( $query ) {
-	$author_name = $query->get( 'author_name' );
-	if ( $author_name ) {
-		$author = get_user_by( 'slug', $author_name );
-		if ( $author ) {
-			$query->set( 'author', $author->ID );
-		}
-	}
-}
-
-/**
  * Flip inline styles and class names when using RTL display.
  *
- * @param string $content Content of the current post.
+ * @param string $content Content of the current pattern.
  * @return string The updated content.
  */
 function convert_inline_style_to_rtl( $content ) {
@@ -97,35 +77,41 @@ function convert_inline_style_to_rtl( $content ) {
 		return $content;
 	}
 
-	/*
-	 * Replace initial item with "temp" so that we don't immediately replace it with the original direction.
-	 *
-	 * For example, the transform works like this:
-	 * Start with border-left-color: red; border-right-color: blue;
-	 *         -> border-temp-color: red; border-right-color: blue;
-	 *         -> border-temp-color: red; border-left-color: blue;
-	 *         -> border-right-color: red; border-left-color: blue;
-	 */
-	$replacements = [
-		// Borders.
-		'border-left'  => 'border-temp',
-		'border-right' => 'border-left',
-		'border-temp'  => 'border-right',
-		// Padding
-		'padding-left'  => 'padding-temp',
-		'padding-right' => 'padding-left',
-		'padding-temp'  => 'padding-right',
-		// Margins.
-		'margin-left'  => 'margin-temp',
-		'margin-right' => 'margin-left',
-		'margin-temp'  => 'margin-right',
-		// Text alignment.
-		'has-text-align-left'  => 'has-text-align-temp',
-		'has-text-align-right' => 'has-text-align-left',
-		'has-text-align-temp'  => 'has-text-align-right',
-	];
+	if ( ! preg_match( '/(?:border|padding|margin|has-text-align)-(?:left|right)/i', $content ) ) {
+		return $content;
+	}
 
-	return str_replace( array_keys( $replacements ), array_values( $replacements ), $content );
+	$processor = new \WP_HTML_Tag_Processor( $content );
+	while ( $processor->next_tag() ) {
+		$style = $processor->get_attribute( 'style' );
+		if ( is_string( $style ) && '' !== $style ) {
+			$flipped_style = preg_replace_callback(
+				'/((?:^|;)\s*)(border|padding|margin)-(left|right)((?:-[a-z-]+)?\s*:)/i',
+				static function ( $matches ) {
+					$side = 'left' === strtolower( $matches[3] ) ? 'right' : 'left';
+					return $matches[1] . $matches[2] . '-' . $side . $matches[4];
+				},
+				$style
+			);
+			if ( $flipped_style !== $style ) {
+				$processor->set_attribute( 'style', $flipped_style );
+			}
+		}
+
+		$has_left  = $processor->has_class( 'has-text-align-left' );
+		$has_right = $processor->has_class( 'has-text-align-right' );
+		if ( $has_left !== $has_right ) {
+			if ( $has_left ) {
+				$processor->remove_class( 'has-text-align-left' );
+				$processor->add_class( 'has-text-align-right' );
+			} else {
+				$processor->remove_class( 'has-text-align-right' );
+				$processor->add_class( 'has-text-align-left' );
+			}
+		}
+	}
+
+	return $processor->get_updated_html();
 }
 
 /**
@@ -165,7 +151,7 @@ function flip_layout_alignment_rtl( $parsed_block ) {
 function render_index_title( $content, $block ) {
 	if ( isset( $block['attrs']['type'] ) && 'index' === $block['attrs']['type'] ) {
 		// Replace `></h` to capture empty tags of all heading levels.
-		return str_replace( '></h', '>' . __( 'All posts', 'wporg' ) . '</h', $content );
+		return str_replace( '></h', '>' . esc_html__( 'All posts', 'wporg' ) . '</h', $content );
 	}
 	return $content;
 }

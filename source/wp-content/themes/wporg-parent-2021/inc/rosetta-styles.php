@@ -87,7 +87,7 @@ function inject_i18n_customizations( $theme_json ) {
 		$config['styles'] = $locale_styles;
 	}
 
-	return $theme_json->update_with( $config, 'custom' );
+	return $theme_json->update_with( $config );
 }
 
 /**
@@ -101,7 +101,7 @@ function inject_i18n_customizations( $theme_json ) {
  *
  * @param string $locale The current site locale.
  *
- * @return array An array of settings mirroring a theme.json "settings" object.
+ * @return array|false An array of settings mirroring a theme.json "settings" object, or false.
  */
 function get_locale_settings( $locale ) {
 	switch ( $locale ) {
@@ -133,7 +133,7 @@ function get_locale_settings( $locale ) {
 							],
 						],
 						'typography' => [
-							'text-wrap' => 'unset',
+							'textWrap' => 'unset',
 						],
 					],
 				],
@@ -234,14 +234,15 @@ function get_locale_settings( $locale ) {
  *
  * @param string $locale The current site locale.
  *
- * @return array An array of styles mirroring a theme.json "styles" object.
+ * @return array|false An array of styles mirroring a theme.json "styles" object, or false.
  */
 function get_locale_styles( $locale ) {
 	switch ( $locale ) {
 		case 'ja':
 			return [
 				'css' => <<<CSS
-* {
+:root,
+body {
 	--wp--preset--font-family--eb-garamond: var(--wp--preset--font-family--noto-serif-jp) !important;
 }
 body {
@@ -255,7 +256,8 @@ CSS,
 		case 'ko_KR':
 			return [
 				'css' => <<<CSS
-* {
+:root,
+body {
 	--wp--preset--font-family--eb-garamond: var(--wp--preset--font-family--noto-serif-kr) !important;
 }
 span.global-footer__code_is_poetry {
@@ -267,7 +269,8 @@ CSS,
 			return [
 				// Force any inline inter styles to use Noto Kufi (used for global header, `.has-inter-font-family`, etc).
 				'css' => <<<CSS
-* {
+:root,
+body {
 	--wp--preset--font-family--inter: var(--wp--preset--font-family--noto-kufi) !important;
 	--wp--preset--font-family--eb-garamond: var(--wp--preset--font-family--noto-kufi) !important;
 }
@@ -290,7 +293,8 @@ CSS,
 			return [
 				// Force any inline-styled headings to use Noto Serif SC.
 				'css' => <<<CSS
-* {
+:root,
+body {
 	--wp--preset--font-family--eb-garamond: var(--wp--preset--font-family--noto-serif-sc) !important;
 }
 span.global-footer__code_is_poetry {
@@ -299,4 +303,5 @@ span.global-footer__code_is_poetry {
 CSS,
 			];
 	}
+	return false;
 }

@@ -46,7 +46,7 @@ add_filter( 'register_block_type_args', __NAMESPACE__ . '\use_shortcode_aware_re
 function render_pattern( array $attributes ): string {
 	static $seen_refs = array();
 
-	if ( empty( $attributes['slug'] ) ) {
+	if ( empty( $attributes['slug'] ) || ! is_string( $attributes['slug'] ) ) {
 		return '';
 	}
 
