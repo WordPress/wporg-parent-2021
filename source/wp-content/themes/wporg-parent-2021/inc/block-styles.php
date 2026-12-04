@@ -261,4 +261,5 @@ function enqueue_editor_assets() {
 		array( 'wp-blocks', 'wp-element', 'wp-hooks', 'wp-i18n' ),
 		filemtime( dirname( __DIR__ ) . '/js/blocks.js' )
 	);
+	wp_set_script_translations( 'wporg-parent-block-tweaks', 'wporg' );
 }
