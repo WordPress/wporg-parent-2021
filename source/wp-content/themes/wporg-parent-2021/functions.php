@@ -35,7 +35,9 @@ function theme_support() {
 	// Add support for editor styles.
 	$suffix = is_rtl() ? '-rtl' : '';
 	add_theme_support( 'editor-style' );
-	add_editor_style( get_font_stylesheet_url() );
+	if ( function_exists( 'WordPressdotorg\MU_Plugins\Global_Fonts\get_font_stylesheet_url' ) ) {
+		add_editor_style( get_font_stylesheet_url() );
+	}
 	add_editor_style( "/build/editor{$suffix}.css" );
 
 	// Add support for post thumbnails.
@@ -191,7 +193,7 @@ function merge_parent_child_theme_json( $theme_json ) {
 	$child_settings = $child_theme['settings'];
 
 	$sections = [
-		'color'      => [ 'duotone', 'gradient', 'palette' ],
+		'color'      => [ 'duotone', 'gradients', 'palette' ],
 		'typography' => [ 'fontFamilies', 'fontSizes' ],
 		'spacing'    => [ 'spacingSizes' ],
 	];

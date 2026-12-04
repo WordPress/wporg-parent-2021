@@ -384,4 +384,20 @@ class Test_Pattern_Shortcodes extends \WP_UnitTestCase {
 		$this->assertStringContainsString( '[count]', $output );
 		$this->assertSame( 0, $this->count_calls );
 	}
+
+	/**
+	 * Non-string `slug` attributes return an empty string instead of throwing a TypeError.
+	 *
+	 * @return void
+	 */
+	public function test_non_string_slug_returns_empty_string(): void {
+		$this->assertSame(
+			'',
+			\WordPressdotorg\Theme\Parent_2021\Pattern_Shortcodes\render_pattern( array( 'slug' => array( 'nested' ) ) )
+		);
+		$this->assertSame(
+			'',
+			\WordPressdotorg\Theme\Parent_2021\Pattern_Shortcodes\render_pattern( array( 'slug' => 123 ) )
+		);
+	}
 }
