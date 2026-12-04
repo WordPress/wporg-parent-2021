@@ -66,6 +66,7 @@ class Test_Pattern_Shortcodes extends \WP_UnitTestCase {
 	public function tear_down(): void {
 		remove_shortcode( 'count' );
 		remove_shortcode( 'wrap' );
+		remove_shortcode( 'raw' );
 
 		foreach ( $this->registered as $slug ) {
 			unregister_block_pattern( $slug );
@@ -317,14 +318,27 @@ class Test_Pattern_Shortcodes extends \WP_UnitTestCase {
 	/**
 	 * Regression test for the reported stored XSS.
 	 *
-	 * The title holds no `<`, `>`, `"` or `'`, so it survives `sanitize_text_field()`
-	 * and `esc_html()` byte-identical. Expanding it would run `stripcslashes()` over
-	 * the shortcode's attributes and emit the escapes as raw markup.
+	 * The title holds no `<`, `>`, `"`, `'` or `&`, so it survives `sanitize_text_field()`
+	 * and `esc_html()` byte-identical. Any shortcode in it that turns its attributes or
+	 * content into markup would bring that markup back if the title were expanded.
+	 *
+	 * The original report built the markup from `\x3c`-style escapes in a `[caption]`
+	 * attribute, which core now decodes as entities. A test shortcode that builds a link
+	 * from plain attributes stands in for any shortcode that still produces markup.
 	 *
 	 * @return void
 	 */
 	public function test_escaped_title_cannot_reintroduce_markup(): void {
-		$payload = 'H [caption width=1 caption=\x3ca\x20href=\x22javascript:alert(1)\x22\x3ePWN\x3c/a\x3e]CAP[/caption] END';
+		add_shortcode(
+			'raw',
+			function ( $atts, $content = null ): string {
+				$url = is_array( $atts ) ? ( $atts['url'] ?? '' ) : '';
+
+				return '<a class="raw-output" href="' . $url . '">' . (string) $content . '</a>';
+			}
+		);
+
+		$payload = 'H [raw url=javascript:alert(1)]PWN[/raw] END';
 
 		// Control: the payload survives escaping untouched, and is markup once a parser sees it.
 		$this->assertSame( $payload, esc_html( $payload ) );
@@ -334,8 +348,8 @@ class Test_Pattern_Shortcodes extends \WP_UnitTestCase {
 
 		$output = $this->render_pattern( '<!-- wp:post-title /-->' );
 
-		$this->assertStringContainsString( '[caption', $output );
-		$this->assertStringNotContainsString( 'wp-caption-text', $output );
+		$this->assertStringContainsString( '[raw', $output );
+		$this->assertStringNotContainsString( 'raw-output', $output );
 		$this->assertStringNotContainsString( '<a ', $output );
 	}
 
