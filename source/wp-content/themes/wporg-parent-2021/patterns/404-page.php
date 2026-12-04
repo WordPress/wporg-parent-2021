@@ -20,5 +20,5 @@
 
 <!-- wp:pattern {"slug":"wporg-parent-2021/404-page-subtitle"} /-->
 
-<!-- wp:search {"showLabel":false,"placeholder":"<?php esc_attr_e( 'Search…', 'wporg' ); ?>","width":100,"widthUnit":"%","buttonText":"<?php esc_attr_e( 'Search', 'wporg' ); ?>","buttonPosition":"button-inside","buttonUseIcon":true,"style":{"color":{"background":"#ffffff00"}},"textColor":"charcoal-1","className":"is-style-default"} /--></main>
+<!-- wp:search {"showLabel":false,"placeholder":<?php echo wp_json_encode( __( 'Search…', 'wporg' ), JSON_HEX_TAG | JSON_HEX_AMP ); ?>,"width":100,"widthUnit":"%","buttonText":<?php echo wp_json_encode( __( 'Search', 'wporg' ), JSON_HEX_TAG | JSON_HEX_AMP ); ?>,"buttonPosition":"button-inside","buttonUseIcon":true,"style":{"color":{"background":"#ffffff00"}},"textColor":"charcoal-1","className":"is-style-default"} /--></main>
 <!-- /wp:group -->
