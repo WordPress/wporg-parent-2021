@@ -5,9 +5,8 @@
 	"author": "WordPress.org",
 	"license": "GPL-2.0-or-later",
 	"private": true,
-	"dependencies": {},
 	"devDependencies": {
-		"@wordpress/env": "9.4.0"
+		"@wordpress/env": "12.3.0"
 	},
 	"scripts": {
 		"build:theme": "npm run build --workspace=wporg-parent-2021",
