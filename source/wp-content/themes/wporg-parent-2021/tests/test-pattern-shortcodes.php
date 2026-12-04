@@ -66,6 +66,7 @@ class Test_Pattern_Shortcodes extends \WP_UnitTestCase {
 	public function tear_down(): void {
 		remove_shortcode( 'count' );
 		remove_shortcode( 'wrap' );
+		remove_shortcode( 'raw' );
 
 		foreach ( $this->registered as $slug ) {
 			unregister_block_pattern( $slug );
@@ -345,8 +346,6 @@ class Test_Pattern_Shortcodes extends \WP_UnitTestCase {
 		$this->set_up_post( array( 'post_title' => wp_slash( $payload ) ) );
 
 		$output = $this->render_pattern( '<!-- wp:post-title /-->' );
-
-		remove_shortcode( 'raw' );
 
 		$this->assertStringContainsString( '[raw', $output );
 		$this->assertStringNotContainsString( 'raw-output', $output );
