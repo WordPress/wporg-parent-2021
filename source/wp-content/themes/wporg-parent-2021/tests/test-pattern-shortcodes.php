@@ -318,30 +318,31 @@ class Test_Pattern_Shortcodes extends \WP_UnitTestCase {
 	/**
 	 * Regression test for the reported stored XSS.
 	 *
-	 * The title holds no `<`, `>`, `"` or `'`, so it survives `sanitize_text_field()`
-	 * and `esc_html()` byte-identical. Expanding it would run `stripcslashes()` over
-	 * the shortcode's attributes and emit the escapes as raw markup.
+	 * The title holds no `<`, `>`, `"`, `'` or `&`, so it survives `sanitize_text_field()`
+	 * and `esc_html()` byte-identical. Any shortcode in it that turns its attributes or
+	 * content into markup would bring that markup back if the title were expanded.
 	 *
-	 * Core now decodes escapes for `<`, `>`, `"` and `'` in shortcode attributes as
-	 * entities, so the escapes alone no longer produce markup. Shortcodes can still
-	 * produce markup in other ways, so a value a block renders must never be expanded:
-	 * a test shortcode that prints its attribute stands in for any that does.
+	 * The original report built the markup from `\x3c`-style escapes in a `[caption]`
+	 * attribute, which core now decodes as entities. A test shortcode that builds a link
+	 * from plain attributes stands in for any shortcode that still produces markup.
 	 *
 	 * @return void
 	 */
 	public function test_escaped_title_cannot_reintroduce_markup(): void {
 		add_shortcode(
 			'raw',
-			function ( $atts ): string {
-				return '<span class="raw-output">' . ( $atts['html'] ?? '' ) . '</span>';
+			function ( $atts, $content = null ): string {
+				$url = is_array( $atts ) ? ( $atts['url'] ?? '' ) : '';
+
+				return '<a class="raw-output" href="' . $url . '">' . (string) $content . '</a>';
 			}
 		);
 
-		$payload = 'H [raw html=\x3ca\x20href=\x22javascript:alert(1)\x22\x3ePWN\x3c/a\x3e] END';
+		$payload = 'H [raw url=javascript:alert(1)]PWN[/raw] END';
 
-		// Control: the payload survives escaping untouched, and runs once a parser sees it.
+		// Control: the payload survives escaping untouched, and is markup once a parser sees it.
 		$this->assertSame( $payload, esc_html( $payload ) );
-		$this->assertStringContainsString( 'raw-output', do_shortcode( esc_html( $payload ) ) );
+		$this->assertStringContainsString( '<a ', do_shortcode( esc_html( $payload ) ) );
 
 		$this->set_up_post( array( 'post_title' => wp_slash( $payload ) ) );
 
