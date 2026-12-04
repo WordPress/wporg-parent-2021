@@ -675,7 +675,7 @@
 					"name": "Monospace"
 				},
 				{
-					"fontFamily": "'IBM Plex Sans', san-serif",
+					"fontFamily": "'IBM Plex Sans', sans-serif",
 					"slug": "ibm-plex-sans",
 					"name": "IBM Plex Sans"
 				}

@@ -8,7 +8,6 @@
 [class*="wp-block"] {
 	.wp-block-button__link {
 
-		@include button-color-styles;
 		@include button-main-styles;
 	}
 

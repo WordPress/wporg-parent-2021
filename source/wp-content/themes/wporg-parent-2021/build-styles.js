@@ -18,18 +18,19 @@ const nodePackageImporter = {
 			return null;
 		}
 		const file = url.substring( 1 );
-		let nodeModulesPath = './node_modules/';
-		let path = resolve( process.cwd(), nodeModulesPath, dirname( file ) );
+		const targetDir = dirname( file ) === '.' ? file : dirname( file );
+		let currentDir = process.cwd();
 		// Search upwards for the file, since it could be hoisted up to the parent project.
-		// If the string starts with `/node_modules`, we're at the system root and didn't find anything.
-		while ( ! fs.existsSync( path ) && ! path.startsWith( '/node_modules' ) ) {
-			nodeModulesPath = '../' + nodeModulesPath;
-			path = resolve( process.cwd(), nodeModulesPath, dirname( file ) );
+		while ( ! fs.existsSync( resolve( currentDir, 'node_modules', targetDir ) ) ) {
+			const parentDir = dirname( currentDir );
+			if ( parentDir === currentDir ) {
+				return null;
+			}
+			currentDir = parentDir;
 		}
 
 		// Build new URL with the found path.
-		const newUrl = pathToFileURL( resolve( process.cwd(), nodeModulesPath, file ) );
-		return newUrl;
+		return pathToFileURL( resolve( currentDir, 'node_modules', file ) );
 	},
 };
 
@@ -41,15 +42,11 @@ const nodePackageImporter = {
  * @return {Function} The callback used in the promise resolution.
  */
 function writePostCSSResult( outputFile ) {
-	return ( res ) => {
+	return async ( res ) => {
 		res.warnings().forEach( ( warn ) => {
 			console.warn( warn.toString() );
 		} );
-		fs.writeFile( outputFile, res.css, ( writeError ) => {
-			if ( writeError ) {
-				console.log( writeError );
-			}
-		} );
+		await fs.promises.writeFile( outputFile, res.css );
 	};
 }
 
@@ -61,41 +58,49 @@ function writePostCSSResult( outputFile ) {
  * This assumes your main sass file will be `sass/style.scss`, and should be built into `build/style.css`.
  * It will also build any other top-level Sass files (unless they start with `_`) into `build`.
  */
-try {
+async function build() {
 	const inputDir = resolve( 'sass' );
 	const outputDir = resolve( 'build' );
 	const skipRTL = process.argv.slice( 2 ).includes( '--no-rtl' );
 
 	if ( ! fs.existsSync( outputDir ) ) {
-		fs.mkdirSync( outputDir );
+		fs.mkdirSync( outputDir, { recursive: true } );
 	}
 
 	const sassRe = /^[^_].*\.scss$/i;
 	const files = fs.readdirSync( inputDir ).filter( ( name ) => sassRe.test( name ) );
+	const tasks = [];
 
-	for ( let i = 0; i < files.length; i++ ) {
-		const inputFile = resolve( inputDir, files[ i ] );
-		const outputFile = resolve( outputDir, files[ i ].replace( '.scss', '.css' ) );
+	for ( const file of files ) {
+		const inputFile = resolve( inputDir, file );
+		const outputFile = resolve( outputDir, file.replace( /\.scss$/i, '.css' ) );
 
 		const result = sass.compile( inputFile, {
-			outFile: outputFile,
-			outputStyle: 'expanded',
-			sourceMap: true,
+			style: 'compressed',
 			importers: [ nodePackageImporter ],
 		} );
 
-		const css = result.css;
-
 		// Build LTR file.
-		postcss( [ autoprefixer ] ).process( css, { from: outputFile } ).then( writePostCSSResult( outputFile ) );
+		tasks.push(
+			postcss( [ autoprefixer ] )
+				.process( result.css, { from: outputFile } )
+				.then( writePostCSSResult( outputFile ) )
+		);
 
 		// Build RTL file if needed.
 		if ( ! skipRTL ) {
-			postcss( [ rtlcss, autoprefixer ] )
-				.process( css, { from: outputFile } )
-				.then( writePostCSSResult( outputFile.replace( '.css', '-rtl.css' ) ) );
+			tasks.push(
+				postcss( [ rtlcss, autoprefixer ] )
+					.process( result.css, { from: outputFile } )
+					.then( writePostCSSResult( outputFile.replace( /\.css$/, '-rtl.css' ) ) )
+			);
 		}
 	}
-} catch ( error ) {
-	console.log( error.message );
+
+	await Promise.all( tasks );
 }
+
+build().catch( ( error ) => {
+	console.error( error );
+	process.exitCode = 1;
+} );

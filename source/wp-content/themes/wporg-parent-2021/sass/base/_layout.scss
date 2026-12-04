@@ -17,7 +17,9 @@
 	}
 }
 
-/*rtl:begin:ignore*/
+// The `!` keeps these rtlcss directives in compressed Sass output.
+
+/*!rtl:begin:ignore*/
 
 // Core floats aligned blocks at the container edge, move them to the content column so text wraps around them.
 .wp-site-blocks .is-layout-constrained {
@@ -30,7 +32,7 @@
 	}
 }
 
-/*rtl:end:ignore*/
+/*!rtl:end:ignore*/
 
 // Configures a 3 column layout where `wporg/sidebar-container` blocks sit either side of the main content.
 // Examples: Developer Resources, Documentation.

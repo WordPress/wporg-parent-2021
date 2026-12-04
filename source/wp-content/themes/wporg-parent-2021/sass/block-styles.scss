@@ -139,7 +139,7 @@
 		padding-right: var(--wp--preset--spacing--50);
 		color: #6682ff; // Hardcoded color for better contrast.
 		border-bottom: 1px solid var(--wp--preset--color--blueberry-3);
-		transition: all 0.2s ease-in-out;
+		transition: padding-top 0.2s ease-in-out, color 0.2s ease-in-out;
 
 		a {
 			text-decoration: none;
@@ -304,7 +304,7 @@
 	&::after {
 		content: "";
 		display: block;
-		transition: all 0.15s linear;
+		transition: transform 0.15s linear;
 		box-sizing: border-box;
 		grid-row: 1;
 		grid-column: 2;
