@@ -17,6 +17,8 @@ const STYLE_HANDLE = 'wporg-parent-block-styles';
 add_action( 'init', __NAMESPACE__ . '\setup_block_styles' );
 add_filter( 'wp_enqueue_scripts', __NAMESPACE__ . '\register_assets' );
 add_filter( 'admin_enqueue_scripts', __NAMESPACE__ . '\register_assets' );
+// Before `wp_enqueue_global_styles()` (priority 10), which only adds theme.json block styles for queued blocks.
+add_action( 'wp_enqueue_scripts', __NAMESPACE__ . '\enqueue_hand_rendered_core_block_styles', 5 );
 
 /**
  * Add our custom block styles & class names.
@@ -265,5 +267,30 @@ function register_assets() {
 			array( 'wp-blocks', 'wp-hooks', 'wp-i18n' ),
 			filemtime( dirname( __DIR__ ) . '/js/blocks.js' )
 		);
+	}
+}
+
+/**
+ * Always load core styles for blocks that child themes write as plain markup.
+ *
+ * With separate core block assets, a core block's CSS (and its theme.json styles) only
+ * loads when that block renders. Several child themes print `wp-block-button`,
+ * `wp-block-columns`, and `wp-block-table` markup from PHP render callbacks, which would
+ * lose that CSS on pages with no matching core block.
+ */
+function enqueue_hand_rendered_core_block_styles() {
+	if ( ! wp_should_load_separate_core_block_assets() ) {
+		return;
+	}
+
+	/**
+	 * Filters the core blocks whose styles load on every page.
+	 *
+	 * @param string[] $blocks Core block names, without the `core/` prefix.
+	 */
+	$blocks = apply_filters( 'wporg_parent_always_loaded_core_block_styles', array( 'button', 'buttons', 'columns', 'table' ) );
+
+	foreach ( $blocks as $block ) {
+		wp_enqueue_style( 'wp-block-' . $block );
 	}
 }
