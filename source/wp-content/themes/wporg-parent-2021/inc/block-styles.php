@@ -275,8 +275,9 @@ function register_assets() {
  *
  * With separate core block assets, a core block's CSS (and its theme.json styles) only
  * loads when that block renders. Several child themes print `wp-block-button`,
- * `wp-block-columns`, and `wp-block-table` markup from PHP render callbacks, which would
- * lose that CSS on pages with no matching core block.
+ * `wp-block-columns`, `wp-block-table`, and `wp-block-separator` markup from PHP render
+ * callbacks, and the global header and footer print their logos as `wp-block-image`
+ * figures, which would lose that CSS on pages with no matching core block.
  */
 function enqueue_hand_rendered_core_block_styles() {
 	if ( ! wp_should_load_separate_core_block_assets() ) {
@@ -288,7 +289,7 @@ function enqueue_hand_rendered_core_block_styles() {
 	 *
 	 * @param string[] $blocks Core block names, without the `core/` prefix.
 	 */
-	$blocks = apply_filters( 'wporg_parent_always_loaded_core_block_styles', array( 'button', 'buttons', 'columns', 'table' ) );
+	$blocks = apply_filters( 'wporg_parent_always_loaded_core_block_styles', array( 'button', 'buttons', 'columns', 'image', 'separator', 'table' ) );
 
 	foreach ( $blocks as $block ) {
 		wp_enqueue_style( 'wp-block-' . $block );
