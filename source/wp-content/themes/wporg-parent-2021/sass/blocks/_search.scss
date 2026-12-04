@@ -113,7 +113,6 @@
 	.wp-block-search__button {
 
 		@include button-main-styles;
-		@include button-color-styles;
 
 		border-radius: var(--wp--custom--form--border--radius);
 

@@ -15,8 +15,8 @@ const STYLE_HANDLE = 'wporg-parent-block-styles';
  * Actions and filters.
  */
 add_action( 'init', __NAMESPACE__ . '\setup_block_styles' );
-add_filter( 'wp_enqueue_scripts', __NAMESPACE__ . '\register_assets' );
-add_filter( 'admin_enqueue_scripts', __NAMESPACE__ . '\register_assets' );
+add_action( 'init', __NAMESPACE__ . '\register_assets' );
+add_action( 'enqueue_block_editor_assets', __NAMESPACE__ . '\enqueue_editor_assets' );
 add_filter( 'should_load_separate_core_block_assets', '__return_false' );
 
 /**
@@ -108,6 +108,7 @@ function setup_block_styles() {
 		array(
 			'name'         => 'links-list',
 			'label'        => _x( 'Links', 'block style name', 'wporg' ),
+			'style_handle' => STYLE_HANDLE,
 		)
 	);
 
@@ -188,6 +189,7 @@ function setup_block_styles() {
 		array(
 			'name'         => 'cards-grid',
 			'label'        => _x( 'Cards Grid', 'block style name', 'wporg' ),
+			'style_handle' => STYLE_HANDLE,
 		)
 	);
 
@@ -237,8 +239,7 @@ function setup_block_styles() {
 }
 
 /**
- * Add our custom block style assets — CSS for the layout, and JS to register
- * block variations & add custom styles.
+ * Register our custom block style CSS so it can be attached to registered block styles.
  */
 function register_assets() {
 	wp_register_style(
@@ -248,13 +249,16 @@ function register_assets() {
 		filemtime( dirname( __DIR__ ) . '/build/block-styles.css' )
 	);
 	wp_style_add_data( STYLE_HANDLE, 'rtl', 'replace' );
+}
 
-	if ( is_admin() ) {
-		wp_enqueue_script(
-			'wporg-parent-block-tweaks',
-			get_template_directory_uri() . '/js/blocks.js',
-			array( 'wp-blocks', 'wp-hooks', 'wp-i18n' ),
-			filemtime( dirname( __DIR__ ) . '/js/blocks.js' )
-		);
-	}
+/**
+ * Enqueue block editor JS to register block variations & add custom block filters.
+ */
+function enqueue_editor_assets() {
+	wp_enqueue_script(
+		'wporg-parent-block-tweaks',
+		get_template_directory_uri() . '/js/blocks.js',
+		array( 'wp-blocks', 'wp-element', 'wp-hooks', 'wp-i18n' ),
+		filemtime( dirname( __DIR__ ) . '/js/blocks.js' )
+	);
 }

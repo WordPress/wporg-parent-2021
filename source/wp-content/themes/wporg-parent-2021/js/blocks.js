@@ -26,8 +26,7 @@ wp.blocks.registerBlockVariation( 'core/columns', {
 				fillRule: 'evenodd',
 				clipRule: 'evenodd',
 				// eslint-disable-next-line id-length
-				d:
-					'M39 12C40.1046 12 41 12.8954 41 14V34C41 35.1046 40.1046 36 39 36H9C7.89543 36 7 35.1046 7 34V14C7 12.8954 7.89543 12 9 12H39ZM39 34V14H20V34H39ZM18 34H9V14H18V34Z',
+				d: 'M39 12C40.1046 12 41 12.8954 41 14V34C41 35.1046 40.1046 36 39 36H9C7.89543 36 7 35.1046 7 34V14C7 12.8954 7.89543 12 9 12H39ZM39 34V14H20V34H39ZM18 34H9V14H18V34Z',
 			} ),
 			wp.element.createElement( 'path', {
 				key: '2',
@@ -38,7 +37,7 @@ wp.blocks.registerBlockVariation( 'core/columns', {
 			} ),
 		]
 	),
-	title: 'Column with Left Heading',
+	title: wp.i18n.__( 'Column with Left Heading', 'wporg' ),
 	scope: [ 'block', 'transform' ],
 	attributes: { align: 'full', className: 'is-style-two-column-display' },
 	innerBlocks: [
