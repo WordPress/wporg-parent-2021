@@ -10,9 +10,9 @@
 		"@wordpress/env": "9.4.0"
 	},
 	"scripts": {
-		"build:theme": "yarn workspace wporg-parent-2021 build",
-		"start:theme": "yarn workspace wporg-parent-2021 start",
-		"setup:tools": "yarn && composer install && TEXTDOMAIN=wporg composer exec update-configs",
+		"build:theme": "npm run build --workspace=wporg-parent-2021",
+		"start:theme": "npm run start --workspace=wporg-parent-2021",
+		"setup:tools": "TEXTDOMAIN=wporg composer exec update-configs",
 		"setup:wp": "wp-env run cli bash env/setup.sh",
 		"update:tools": "composer update && TEXTDOMAIN=wporg composer exec update-configs",
 		"wp-env": "wp-env",
