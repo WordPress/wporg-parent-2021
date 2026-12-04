@@ -13,10 +13,9 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup
-        uses: WordPress/wporg-repo-tools/.github/actions/setup@trunk
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Lint
+      # Installs only what linting needs, from cache. Builds too: build.yml runs on trunk only.
+      - name: Lint and build
         uses: WordPress/wporg-repo-tools/.github/actions/lint@trunk
+        with:
+          text-domain: wporg
+          build: true
