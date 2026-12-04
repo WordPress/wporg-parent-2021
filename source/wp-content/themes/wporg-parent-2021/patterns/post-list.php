@@ -21,17 +21,17 @@
 		</header>
 		<!-- /wp:group -->
 
-		<!-- wp:group {"tagName":"section","style":{"spacing":{"bottom":{"top":"var:preset|spacing|60"}}}} -->
+		<!-- wp:group {"tagName":"section","style":{"spacing":{"margin":{"bottom":"var:preset|spacing|60"}}}} -->
 		<section class="wp-block-group" style="margin-bottom:var(--wp--preset--spacing--60)">
-			<!-- wp:post-excerpt {"moreText":"<?php esc_html_e( 'Read Post', 'wporg' ); ?>","showMoreOnNewLine":true,"layout":{"inherit":true}} /-->
+			<!-- wp:post-excerpt {"moreText":<?php echo wp_json_encode( __( 'Read Post', 'wporg' ), JSON_HEX_TAG | JSON_HEX_AMP ); ?>,"showMoreOnNewLine":true,"layout":{"inherit":true}} /-->
 		</section>
 		<!-- /wp:group -->
 	<!-- /wp:post-template -->
 
 	<!-- wp:query-pagination -->
-		<!-- wp:query-pagination-previous {"label":"<?php esc_html_e( 'Newer Posts', 'wporg' ); ?>"} /-->
+		<!-- wp:query-pagination-previous {"label":<?php echo wp_json_encode( __( 'Newer Posts', 'wporg' ), JSON_HEX_TAG | JSON_HEX_AMP ); ?>} /-->
 		<!-- wp:query-pagination-numbers /-->
-		<!-- wp:query-pagination-next {"label":"<?php esc_html_e( 'Older Posts', 'wporg' ); ?>"} /-->
+		<!-- wp:query-pagination-next {"label":<?php echo wp_json_encode( __( 'Older Posts', 'wporg' ), JSON_HEX_TAG | JSON_HEX_AMP ); ?>} /-->
 	<!-- /wp:query-pagination -->
 
 </main>
